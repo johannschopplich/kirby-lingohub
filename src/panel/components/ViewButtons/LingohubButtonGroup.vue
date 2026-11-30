@@ -1,82 +1,70 @@
 <script setup lang="ts">
-import type { LingohubResourceFile } from "../../types";
-import {
-  computed,
-  onBeforeUnmount,
-  ref,
-  useDialog,
-  usePanel,
-  watch,
-} from "kirbyuse";
-import { useLingohub } from "../../composables/lingohub";
-import { TRANSLATION_UPDATE_EVENT } from "../../constants";
-import LingohubDropdownContent from "./LingohubDropdownContent.vue";
+import type { LingohubResourceFile } from '../../types'
+import { computed, onBeforeUnmount, ref, useDialog, usePanel, watch } from 'kirbyuse'
+import { useLingohub } from '../../composables/lingohub'
+import { TRANSLATION_UPDATE_EVENT } from '../../constants'
+import LingohubDropdownContent from './LingohubDropdownContent.vue'
 
-const panel = usePanel();
-const { openFieldsDialog } = useDialog();
-const {
-  getModelContext,
-  getTranslationStatus,
-  findResourceFile,
-  isFullyApproved,
-} = useLingohub();
+const panel = usePanel()
+const { openFieldsDialog } = useDialog()
+const { getModelContext, getTranslationStatus, findResourceFile, isFullyApproved } = useLingohub()
 
-const isLoading = ref(true);
-const dropdownContent = ref<{ toggle: () => void }>();
-const currentLanguageResourceFile = ref<LingohubResourceFile>();
-const editorUrl = ref<string>();
-const statusError = ref<string>();
+const isLoading = ref(true)
+const dropdownContent = ref<{ toggle: () => void }>()
+const currentLanguageResourceFile = ref<LingohubResourceFile>()
+const editorUrl = ref<string>()
+const statusError = ref<string>()
 
 const statusButton = computed(() => {
-  if (isLoading.value) return { icon: "loader" };
+  if (isLoading.value) return { icon: 'loader' }
 
   if (statusError.value) {
     return {
-      text: panel.t("johannschopplich.lingohub.status.unavailable"),
-      icon: "alert",
-      theme: "negative-icon",
-    };
+      text: panel.t('johannschopplich.lingohub.status.unavailable'),
+      icon: 'alert',
+      theme: 'negative-icon',
+    }
   }
 
   if (isFullyApproved(currentLanguageResourceFile.value)) {
     return {
-      text: panel.t("johannschopplich.lingohub.status.approved"),
-      icon: "check",
-      theme: "positive",
-    };
+      text: panel.t('johannschopplich.lingohub.status.approved'),
+      icon: 'check',
+      theme: 'positive',
+    }
   }
 
   if (currentLanguageResourceFile.value) {
     return {
-      text: panel.t("johannschopplich.lingohub.status.inTranslation"),
-      icon: "info",
-      theme: "blue-icon",
-    };
+      text: panel.t('johannschopplich.lingohub.status.inTranslation'),
+      icon: 'info',
+      theme: 'blue-icon',
+    }
   }
 
   return {
-    text: panel.t("johannschopplich.lingohub.status.notUploaded"),
-    icon: "question",
-    theme: "notice-icon",
-  };
-});
+    text: panel.t('johannschopplich.lingohub.status.notUploaded'),
+    icon: 'question',
+    theme: 'notice-icon',
+  }
+})
 
 watch(() => [panel.view.path, panel.language.code], loadLingohubData, {
   immediate: true,
-});
+})
 
-panel.events.on(TRANSLATION_UPDATE_EVENT, loadLingohubData);
+panel.events.on(TRANSLATION_UPDATE_EVENT, loadLingohubData)
 
 onBeforeUnmount(() => {
-  panel.events.off(TRANSLATION_UPDATE_EVENT, loadLingohubData);
-});
+  panel.events.off(TRANSLATION_UPDATE_EVENT, loadLingohubData)
+})
 
 function toggle() {
-  dropdownContent.value?.toggle();
+  dropdownContent.value?.toggle()
 }
 
 async function loadLingohubData() {
-  isLoading.value = true;
+  isLoading.value = true
 
   try {
     // A failed status request settles as its error, so the editor link, which
@@ -84,75 +72,75 @@ async function loadLingohubData() {
     const [status, { resourceFiles, editorUrls }] = await Promise.all([
       getTranslationStatus().catch((error: Error) => error),
       getModelContext(),
-    ]);
+    ])
 
-    editorUrl.value = editorUrls[panel.language.code!] ?? undefined;
-    if (status instanceof Error) throw status;
+    editorUrl.value = editorUrls[panel.language.code!] ?? undefined
+    if (status instanceof Error) throw status
 
     currentLanguageResourceFile.value = findResourceFile(
       status,
       resourceFiles[panel.language.code!],
-    );
-    statusError.value = undefined;
+    )
+    statusError.value = undefined
   } catch (error) {
-    console.error(error);
+    console.error(error)
     // Shown on click, so a page load doesn't raise a notification.
-    statusError.value = (error as Error).message;
+    statusError.value = (error as Error).message
   } finally {
-    isLoading.value = false;
+    isLoading.value = false
   }
 }
 
 function openStatusDialog() {
   if (statusError.value) {
-    panel.notification.error(statusError.value);
-    return;
+    panel.notification.error(statusError.value)
+    return
   }
 
-  const file = currentLanguageResourceFile.value;
-  if (!file) return;
+  const file = currentLanguageResourceFile.value
+  if (!file) return
 
   openFieldsDialog({
-    submitButton: panel.t("confirm"),
+    submitButton: panel.t('confirm'),
     fields: {
       languageCode: {
-        type: "info",
-        label: panel.t("johannschopplich.lingohub.languageCode"),
+        type: 'info',
+        label: panel.t('johannschopplich.lingohub.languageCode'),
         text: file.languageCode,
       },
       approved: {
-        type: "info",
-        theme: "white",
-        label: panel.t("johannschopplich.lingohub.status.approved"),
+        type: 'info',
+        theme: 'white',
+        label: panel.t('johannschopplich.lingohub.status.approved'),
         text: `${file.statuses.APPROVED}`,
       },
       draft: {
-        type: "info",
-        theme: "white",
-        label: panel.t("johannschopplich.lingohub.status.draft"),
+        type: 'info',
+        theme: 'white',
+        label: panel.t('johannschopplich.lingohub.status.draft'),
         text: `${file.statuses.DRAFT}`,
       },
       notTranslated: {
-        type: "info",
-        theme: "white",
-        label: panel.t("johannschopplich.lingohub.status.notTranslated"),
+        type: 'info',
+        theme: 'white',
+        label: panel.t('johannschopplich.lingohub.status.notTranslated'),
         text: `${file.statuses.NOT_TRANSLATED}`,
       },
       translated: {
-        type: "info",
-        theme: "white",
-        label: panel.t("johannschopplich.lingohub.status.translated"),
+        type: 'info',
+        theme: 'white',
+        label: panel.t('johannschopplich.lingohub.status.translated'),
         text: `${file.statuses.TRANSLATED}`,
       },
       failedChecks: {
-        type: "info",
-        theme: "white",
-        label: panel.t("johannschopplich.lingohub.failedChecks"),
+        type: 'info',
+        theme: 'white',
+        label: panel.t('johannschopplich.lingohub.failedChecks'),
         text: `${file.failingLingochecksCount}`,
       },
       lastUpdated: {
-        type: "date",
-        label: panel.t("johannschopplich.lingohub.lastUpdated"),
+        type: 'date',
+        label: panel.t('johannschopplich.lingohub.lastUpdated'),
         time: false,
         disabled: true,
       },
@@ -160,7 +148,7 @@ function openStatusDialog() {
     value: {
       lastUpdated: file.segmentsUpdatedAt,
     },
-  });
+  })
 }
 </script>
 

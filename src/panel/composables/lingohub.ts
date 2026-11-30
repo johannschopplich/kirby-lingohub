@@ -1,19 +1,15 @@
-import type {
-  LingohubResourceFile,
-  LingohubTranslationStatus,
-  ModelContext,
-} from "../types";
-import { usePanel } from "kirbyuse";
+import type { LingohubResourceFile, LingohubTranslationStatus, ModelContext } from '../types'
+import { usePanel } from 'kirbyuse'
 import {
   PLUGIN_MODEL_CONTEXT_API_ROUTE,
   PLUGIN_RECEIVE_API_ROUTE,
   PLUGIN_SEND_API_ROUTE,
   PLUGIN_STATUS_API_ROUTE,
-} from "../constants";
-import { usePluginContext } from "./plugin";
+} from '../constants'
+import { usePluginContext } from './plugin'
 
 export function useLingohub() {
-  const panel = usePanel();
+  const panel = usePanel()
 
   /** Resolves the current view's model on the server, see `Content::fromPath()`. */
   async function getModelContext(): Promise<ModelContext> {
@@ -21,7 +17,7 @@ export function useLingohub() {
       PLUGIN_MODEL_CONTEXT_API_ROUTE,
       { path: panel.view.path },
       { silent: true },
-    );
+    )
   }
 
   /**
@@ -29,16 +25,14 @@ export function useLingohub() {
    * so each caller can show why there is no status.
    */
   async function getTranslationStatus(): Promise<LingohubTranslationStatus> {
-    const configError = await getConfigError();
-    if (configError) throw new Error(configError);
+    const configError = await getConfigError()
+    if (configError) throw new Error(configError)
 
-    const { translationStatus } = await panel.api.get(
-      PLUGIN_STATUS_API_ROUTE,
-      undefined,
-      { silent: true },
-    );
+    const { translationStatus } = await panel.api.get(PLUGIN_STATUS_API_ROUTE, undefined, {
+      silent: true,
+    })
 
-    return translationStatus;
+    return translationStatus
   }
 
   /**
@@ -49,35 +43,30 @@ export function useLingohub() {
     status: LingohubTranslationStatus,
     resourceFile: string | undefined,
   ): LingohubResourceFile[] {
-    const name = resourceFile?.toLowerCase();
+    const name = resourceFile?.toLowerCase()
 
     return (
       status.resourceFiles?.find((resource) =>
         resource.files.some((file) => file.name.toLowerCase() === name),
       )?.files ?? []
-    );
+    )
   }
 
   function findResourceFile(
     status: LingohubTranslationStatus,
     resourceFile: string | undefined,
   ): LingohubResourceFile | undefined {
-    const name = resourceFile?.toLowerCase();
+    const name = resourceFile?.toLowerCase()
 
-    return findResourceFiles(status, resourceFile).find(
-      (file) => file.name.toLowerCase() === name,
-    );
+    return findResourceFiles(status, resourceFile).find((file) => file.name.toLowerCase() === name)
   }
 
   function isFullyApproved(file: LingohubResourceFile | undefined) {
-    if (!file) return false;
+    if (!file) return false
 
-    const segmentCount = Object.values(file.statuses).reduce(
-      (sum, count) => sum + count,
-      0,
-    );
+    const segmentCount = Object.values(file.statuses).reduce((sum, count) => sum + count, 0)
 
-    return segmentCount > 0 && file.statuses.APPROVED === segmentCount;
+    return segmentCount > 0 && file.statuses.APPROVED === segmentCount
   }
 
   async function uploadTranslation(languageCode: string) {
@@ -85,7 +74,7 @@ export function useLingohub() {
       PLUGIN_SEND_API_ROUTE,
       { path: panel.view.path, languageCode },
       { silent: true },
-    );
+    )
   }
 
   /**
@@ -94,57 +83,49 @@ export function useLingohub() {
    * so the status reflects the upload – or after about 30 seconds, or at the
    * first failed status request, which the refresh after the upload reports.
    */
-  async function waitForImport(
-    previousStatus: LingohubTranslationStatus,
-    resourceFiles: string[],
-  ) {
+  async function waitForImport(previousStatus: LingohubTranslationStatus, resourceFiles: string[]) {
     const previousUpdates = resourceFiles.map(
       (name) => findResourceFile(previousStatus, name)?.segmentsUpdatedAt,
-    );
+    )
 
     for (let attempt = 0; attempt < 15; attempt++) {
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-      const status = await getTranslationStatus().catch(() => undefined);
-      if (!status) return;
+      await new Promise((resolve) => setTimeout(resolve, 2000))
+      const status = await getTranslationStatus().catch(() => undefined)
+      if (!status) return
 
       const isImported = resourceFiles.every((name, index) => {
-        const updatedAt = findResourceFile(status, name)?.segmentsUpdatedAt;
-        return updatedAt && updatedAt !== previousUpdates[index];
-      });
+        const updatedAt = findResourceFile(status, name)?.segmentsUpdatedAt
+        return updatedAt && updatedAt !== previousUpdates[index]
+      })
 
-      if (isImported) return;
+      if (isImported) return
     }
   }
 
-  async function downloadTranslation(
-    languageCode: string,
-    targetStatus: string,
-  ) {
+  async function downloadTranslation(languageCode: string, targetStatus: string) {
     await panel.api.post(
       PLUGIN_RECEIVE_API_ROUTE,
       { path: panel.view.path, languageCode, targetStatus },
       { silent: true },
-    );
+    )
   }
 
   async function getConfigError() {
-    const { config } = await usePluginContext();
+    const { config } = await usePluginContext()
     const optionStates = {
       apiKey: config.hasApiKey,
       workspaceId: config.hasWorkspaceId,
       projectId: config.hasProjectId,
-    };
-    const missingOption = Object.entries(optionStates).find(
-      ([, isSet]) => !isSet,
-    )?.[0];
+    }
+    const missingOption = Object.entries(optionStates).find(([, isSet]) => !isSet)?.[0]
 
     return !panel.multilang
-      ? panel.t("johannschopplich.lingohub.error.multilang")
+      ? panel.t('johannschopplich.lingohub.error.multilang')
       : missingOption
-        ? panel.t("johannschopplich.lingohub.error.missingOption", {
+        ? panel.t('johannschopplich.lingohub.error.missingOption', {
             option: `johannschopplich.lingohub.${missingOption}`,
           })
-        : undefined;
+        : undefined
   }
 
   return {
@@ -156,5 +137,5 @@ export function useLingohub() {
     uploadTranslation,
     waitForImport,
     downloadTranslation,
-  };
+  }
 }

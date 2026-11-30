@@ -1,23 +1,23 @@
-import type { PluginContext } from "../types";
-import { PLUGIN_CONTEXT_API_ROUTE } from "../constants";
+import type { PluginContext } from '../types'
+import { PLUGIN_CONTEXT_API_ROUTE } from '../constants'
 
-let context: PluginContext | undefined;
-let pendingPromise: Promise<PluginContext> | undefined;
+let context: PluginContext | undefined
+let pendingPromise: Promise<PluginContext> | undefined
 
 export function usePluginContext(): Promise<PluginContext> {
-  if (context) return Promise.resolve(context);
-  if (pendingPromise) return pendingPromise;
+  if (context) return Promise.resolve(context)
+  if (pendingPromise) return pendingPromise
 
   pendingPromise = window.panel.api
     .get(PLUGIN_CONTEXT_API_ROUTE, undefined, { silent: true })
     .then((response: PluginContext) => {
-      context = response;
-      return context;
+      context = response
+      return context
     })
     // Without this a failing request stays cached as a rejection and no later view recovers without a full reload.
     .finally(() => {
-      pendingPromise = undefined;
-    });
+      pendingPromise = undefined
+    })
 
-  return pendingPromise;
+  return pendingPromise
 }
