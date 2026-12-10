@@ -7,9 +7,9 @@ namespace JohannSchopplich\Lingohub;
 use Closure;
 use JohannSchopplich\KirbyTools\FieldNormalizer;
 use JohannSchopplich\KirbyTools\FieldResolver;
-use JohannSchopplich\KirbyTools\ModelResolver;
 use Kirby\Cms\App;
 use Kirby\Cms\File;
+use Kirby\Cms\Find;
 use Kirby\Cms\Page;
 use Kirby\Cms\Site;
 use Kirby\Data\Data;
@@ -41,13 +41,9 @@ final class Content
      */
     public static function fromPath(string $path): self
     {
-        $model = ModelResolver::resolveFromPath($path);
+        $model = Find::parent($path);
 
-        // The resolver checks access for pages and files, but not for the Site.
-        if (
-            !($model instanceof Site || $model instanceof Page || $model instanceof File) ||
-            !$model->isAccessible()
-        ) {
+        if (!($model instanceof Site || $model instanceof Page || $model instanceof File)) {
             throw new NotFoundException(message: 'No content found for "' . $path . '"');
         }
 
