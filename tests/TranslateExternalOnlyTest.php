@@ -150,7 +150,7 @@ final class TranslateExternalOnlyTest extends ApiRouteTestCase
     }
 
     #[Test]
-    public function lets_admins_translate_external_only_fields(): void
+    public function lets_admins_translateExternalOnly_fields(): void
     {
         App::instance()->impersonate('admin@example.com');
 

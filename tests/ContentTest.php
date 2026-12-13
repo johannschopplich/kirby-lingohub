@@ -681,7 +681,7 @@ final class ContentTest extends ApiRouteTestCase
     }
 
     #[Test]
-    public function omits_translate_in_kirby_only_fields_from_the_export(): void
+    public function omits_translateInKirbyOnly_fields_from_the_export(): void
     {
         $content = self::testPageContent();
         $serialized = $content->serializeContent('en');
@@ -900,7 +900,7 @@ final class ContentTest extends ApiRouteTestCase
     // #region translateInKirbyOnly
 
     #[Test]
-    public function restores_a_top_level_translate_in_kirby_only_field_from_the_target_language(): void
+    public function restores_a_top_level_translateInKirbyOnly_field_from_the_target_language(): void
     {
         $content = self::testPageContent();
 
@@ -912,7 +912,7 @@ final class ContentTest extends ApiRouteTestCase
     }
 
     #[Test]
-    public function restores_translate_in_kirby_only_fields_inside_blocks(): void
+    public function restores_translateInKirbyOnly_fields_inside_blocks(): void
     {
         $content = self::testPageContent();
 
@@ -942,7 +942,7 @@ final class ContentTest extends ApiRouteTestCase
     }
 
     #[Test]
-    public function restores_translate_in_kirby_only_fields_inside_nested_blocks(): void
+    public function restores_translateInKirbyOnly_fields_inside_nested_blocks(): void
     {
         $content = self::testPageContent();
 
@@ -982,7 +982,7 @@ final class ContentTest extends ApiRouteTestCase
     }
 
     #[Test]
-    public function restores_translate_in_kirby_only_fields_inside_layout_blocks(): void
+    public function restores_translateInKirbyOnly_fields_inside_layout_blocks(): void
     {
         $content = self::testPageContent();
 
@@ -1010,7 +1010,7 @@ final class ContentTest extends ApiRouteTestCase
     }
 
     #[Test]
-    public function restores_a_top_level_translate_in_kirby_only_field_alongside_block_translations(): void
+    public function restores_a_top_level_translateInKirbyOnly_field_alongside_block_translations(): void
     {
         $content = self::testPageContent();
 
@@ -1025,7 +1025,7 @@ final class ContentTest extends ApiRouteTestCase
     }
 
     #[Test]
-    public function restores_translate_in_kirby_only_fields_inside_structure_rows(): void
+    public function restores_translateInKirbyOnly_fields_inside_structure_rows(): void
     {
         $content = self::testPageContent();
 
@@ -1050,7 +1050,7 @@ final class ContentTest extends ApiRouteTestCase
     // #region Upload permission
 
     #[Test]
-    public function upload_translation_throws_for_a_user_who_may_not_update_the_page_before_calling_lingohub(): void
+    public function uploadTranslation_throws_for_a_user_who_may_not_update_the_page_before_calling_lingohub(): void
     {
         App::instance()->clone([
             'options' => [
@@ -1073,7 +1073,7 @@ final class ContentTest extends ApiRouteTestCase
     // #region Download permission
 
     #[Test]
-    public function write_translation_throws_for_a_user_who_may_not_update_the_page(): void
+    public function writeTranslation_throws_for_a_user_who_may_not_update_the_page(): void
     {
         App::instance()->impersonate('editor@example.com');
 
@@ -1083,7 +1083,7 @@ final class ContentTest extends ApiRouteTestCase
     }
 
     #[Test]
-    public function download_translation_throws_for_a_user_who_may_not_update_the_page_before_calling_lingohub(): void
+    public function downloadTranslation_throws_for_a_user_who_may_not_update_the_page_before_calling_lingohub(): void
     {
         App::instance()->clone([
             'options' => [
@@ -1103,7 +1103,7 @@ final class ContentTest extends ApiRouteTestCase
     }
 
     #[Test]
-    public function download_translation_reaches_lingohub_for_a_user_who_may_update_the_page(): void
+    public function downloadTranslation_reaches_lingohub_for_a_user_who_may_update_the_page(): void
     {
         App::instance()->clone([
             'options' => [
@@ -1123,7 +1123,7 @@ final class ContentTest extends ApiRouteTestCase
     }
 
     #[Test]
-    public function write_translation_throws_on_a_title_change_by_a_user_who_may_not_change_the_title(): void
+    public function writeTranslation_throws_on_a_title_change_by_a_user_who_may_not_change_the_title(): void
     {
         App::instance()->impersonate('translator@example.com');
 
@@ -1136,7 +1136,7 @@ final class ContentTest extends ApiRouteTestCase
     }
 
     #[Test]
-    public function write_translation_skips_an_unchanged_title_for_a_user_who_may_not_change_the_title(): void
+    public function writeTranslation_skips_an_unchanged_title_for_a_user_who_may_not_change_the_title(): void
     {
         App::instance()->impersonate('translator@example.com');
 
@@ -1146,7 +1146,7 @@ final class ContentTest extends ApiRouteTestCase
     }
 
     #[Test]
-    public function write_translation_changes_the_title_for_a_user_who_may_change_it(): void
+    public function writeTranslation_changes_the_title_for_a_user_who_may_change_it(): void
     {
         App::instance()->impersonate('admin@example.com');
 
@@ -1160,7 +1160,7 @@ final class ContentTest extends ApiRouteTestCase
     // #region Access
 
     #[Test]
-    public function from_path_throws_for_a_user_who_may_not_access_the_site(): void
+    public function fromPath_throws_for_a_user_who_may_not_access_the_site(): void
     {
         App::instance()->impersonate('outsider@example.com');
 
