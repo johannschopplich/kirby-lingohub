@@ -9,7 +9,7 @@ composer test
 composer csfix         # lives in tools/phpcs/vendor/bin/, not vendor/bin/
 pnpm run test:types    # tsc, which does not reach .vue files
 pnpm run lint
-pnpm run build         # after a change in src/panel/; index.js is committed
+pnpm run build         # only the release commits index.js
 ```
 
 ## Conventions
