@@ -132,13 +132,13 @@ final class Content
 
         $title = $serializedContent['title'] ?? '';
         // An unchanged title needs no `changeTitle` permission.
-        $changesTitle =
+        $shouldChangeTitle =
             $title !== '' &&
             $title !== $this->model->content($languageCode)->get('title')->value() &&
             method_exists($this->model, 'changeTitle');
 
         // Checked before the update, so a refused title change writes nothing.
-        if ($changesTitle && !$this->model->permissions()->can('changeTitle')) {
+        if ($shouldChangeTitle && !$this->model->permissions()->can('changeTitle')) {
             throw new PermissionException(message: 'You are not allowed to change the title');
         }
 
@@ -149,7 +149,7 @@ final class Content
             fn () => $this->model->update($mergedContent, $languageCode)
         );
 
-        if ($changesTitle) {
+        if ($shouldChangeTitle) {
             $this->model = $this->model->changeTitle($title, $languageCode);
         }
     }

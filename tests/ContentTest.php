@@ -561,36 +561,36 @@ final class ContentTest extends ApiRouteTestCase
     public function serializes_a_plain_text_field_under_its_own_key(): void
     {
         $content = self::testPageContent();
-        $serialized = $content->serializeContent('en');
+        $serializedContent = $content->serializeContent('en');
 
-        $this->assertArrayHasKey('text', $serialized);
-        $this->assertSame('Hello world', $serialized['text']);
+        $this->assertArrayHasKey('text', $serializedContent);
+        $this->assertSame('Hello world', $serializedContent['text']);
     }
 
     #[Test]
     public function serializes_blocks_under_id_and_type_prefixed_keys(): void
     {
         $content = self::testPageContent();
-        $serialized = $content->serializeContent('en');
+        $serializedContent = $content->serializeContent('en');
 
-        $this->assertArrayHasKey('blocks_block1_text_text', $serialized);
-        $this->assertSame('Block text content', $serialized['blocks_block1_text_text']);
+        $this->assertArrayHasKey('blocks_block1_text_text', $serializedContent);
+        $this->assertSame('Block text content', $serializedContent['blocks_block1_text_text']);
 
-        $this->assertArrayHasKey('blocks_block2_heading_text', $serialized);
-        $this->assertSame('Block heading', $serialized['blocks_block2_heading_text']);
+        $this->assertArrayHasKey('blocks_block2_heading_text', $serializedContent);
+        $this->assertSame('Block heading', $serializedContent['blocks_block2_heading_text']);
 
         // The `level` select field should be excluded (`translate: false`).
-        $this->assertArrayNotHasKey('blocks_block2_heading_level', $serialized);
+        $this->assertArrayNotHasKey('blocks_block2_heading_level', $serializedContent);
     }
 
     #[Test]
     public function serializes_field_names_and_block_types_that_contain_underscores(): void
     {
         $content = self::testPageContent();
-        $serialized = $content->serializeContent('en');
+        $serializedContent = $content->serializeContent('en');
 
-        $this->assertSame('Meta EN', $serialized['meta_title']);
-        $this->assertSame('Block EN', $serialized['blocks_imgtext1_image_text_text']);
+        $this->assertSame('Meta EN', $serializedContent['meta_title']);
+        $this->assertSame('Block EN', $serializedContent['blocks_imgtext1_image_text_text']);
     }
 
     #[Test]
@@ -614,18 +614,18 @@ final class ContentTest extends ApiRouteTestCase
     public function omits_a_field_marked_translate_false_from_the_export(): void
     {
         $content = self::testPageContent();
-        $serialized = $content->serializeContent('en');
+        $serializedContent = $content->serializeContent('en');
 
-        $this->assertArrayNotHasKey('untranslatableText', $serialized);
+        $this->assertArrayNotHasKey('untranslatableText', $serializedContent);
     }
 
     #[Test]
     public function omits_hidden_blocks_from_the_export(): void
     {
         $content = self::testPageContent();
-        $serialized = $content->serializeContent('en');
+        $serializedContent = $content->serializeContent('en');
 
-        $this->assertArrayNotHasKey('blocks_block3_text_text', $serialized);
+        $this->assertArrayNotHasKey('blocks_block3_text_text', $serializedContent);
     }
 
     #[Test]
@@ -640,58 +640,58 @@ final class ContentTest extends ApiRouteTestCase
     public function serializes_structure_rows_under_indexed_keys(): void
     {
         $content = self::testPageContent();
-        $serialized = $content->serializeContent('en');
+        $serializedContent = $content->serializeContent('en');
 
-        $this->assertArrayHasKey('structure_0_heading', $serialized);
-        $this->assertSame('Section 1', $serialized['structure_0_heading']);
+        $this->assertArrayHasKey('structure_0_heading', $serializedContent);
+        $this->assertSame('Section 1', $serializedContent['structure_0_heading']);
 
-        $this->assertArrayHasKey('structure_1_description', $serialized);
-        $this->assertSame('Description 2', $serialized['structure_1_description']);
+        $this->assertArrayHasKey('structure_1_description', $serializedContent);
+        $this->assertSame('Description 2', $serializedContent['structure_1_description']);
     }
 
     #[Test]
     public function serializes_object_properties_under_prefixed_keys(): void
     {
         $content = self::testPageContent();
-        $serialized = $content->serializeContent('en');
+        $serializedContent = $content->serializeContent('en');
 
-        $this->assertArrayHasKey('object_title', $serialized);
-        $this->assertSame('Object title', $serialized['object_title']);
+        $this->assertArrayHasKey('object_title', $serializedContent);
+        $this->assertSame('Object title', $serializedContent['object_title']);
 
-        $this->assertArrayHasKey('object_description', $serialized);
-        $this->assertSame('Object description', $serialized['object_description']);
+        $this->assertArrayHasKey('object_description', $serializedContent);
+        $this->assertSame('Object description', $serializedContent['object_description']);
     }
 
     #[Test]
     public function serializes_nested_blocks_under_deep_container_keys(): void
     {
         $content = self::testPageContent();
-        $serialized = $content->serializeContent('en');
+        $serializedContent = $content->serializeContent('en');
 
         // Nested blocks should produce deep keys:
         // blocks_{containerId}_{containerType}_{innerFieldName}_{innerBlockId}_{innerBlockType}_{contentField}
-        $this->assertArrayHasKey('blocks_container1_container_innerblocks_inner1_heading_text', $serialized);
-        $this->assertSame('Inner heading', $serialized['blocks_container1_container_innerblocks_inner1_heading_text']);
+        $this->assertArrayHasKey('blocks_container1_container_innerblocks_inner1_heading_text', $serializedContent);
+        $this->assertSame('Inner heading', $serializedContent['blocks_container1_container_innerblocks_inner1_heading_text']);
 
-        $this->assertArrayHasKey('blocks_container1_container_innerblocks_inner2_text_text', $serialized);
-        $this->assertSame('Inner text content', $serialized['blocks_container1_container_innerblocks_inner2_text_text']);
+        $this->assertArrayHasKey('blocks_container1_container_innerblocks_inner2_text_text', $serializedContent);
+        $this->assertSame('Inner text content', $serializedContent['blocks_container1_container_innerblocks_inner2_text_text']);
 
         // The `level` field of the nested heading should be excluded.
-        $this->assertArrayNotHasKey('blocks_container1_container_innerblocks_inner1_heading_level', $serialized);
+        $this->assertArrayNotHasKey('blocks_container1_container_innerblocks_inner1_heading_level', $serializedContent);
     }
 
     #[Test]
     public function omits_translateInKirbyOnly_fields_from_the_export(): void
     {
         $content = self::testPageContent();
-        $serialized = $content->serializeContent('en');
+        $serializedContent = $content->serializeContent('en');
 
         // A top-level files field with `translateInKirbyOnly` is already excluded by
         // `isTextLikeField()`, but a text field with `translateInKirbyOnly` has to be too.
-        $this->assertArrayNotHasKey('kirbyOnlyText', $serialized);
+        $this->assertArrayNotHasKey('kirbyOnlyText', $serializedContent);
 
         // The `image` field (files type) should also not appear.
-        $this->assertArrayNotHasKey('image', $serialized);
+        $this->assertArrayNotHasKey('image', $serializedContent);
     }
 
     // #endregion
@@ -702,11 +702,11 @@ final class ContentTest extends ApiRouteTestCase
     public function deserializes_a_plain_text_field_under_its_own_key(): void
     {
         $content = self::testPageContent();
-        $deserialized = $content->deserializeContent([
+        $deserializedContent = $content->deserializeContent([
             'text' => 'Hallo Welt'
         ], 'de');
 
-        $this->assertSame('Hallo Welt', $deserialized['text']);
+        $this->assertSame('Hallo Welt', $deserializedContent['text']);
     }
 
     #[Test]
@@ -721,12 +721,12 @@ final class ContentTest extends ApiRouteTestCase
     public function deserializes_blocks_under_id_and_type_prefixed_keys(): void
     {
         $content = self::testPageContent();
-        $deserialized = $content->deserializeContent([
+        $deserializedContent = $content->deserializeContent([
             'blocks_block1_text_text' => 'Blocktext Inhalt',
             'blocks_block2_heading_text' => 'Block Überschrift'
         ], 'de');
 
-        $blocks = Json::decode($deserialized['blocks']);
+        $blocks = Json::decode($deserializedContent['blocks']);
 
         // Block IDs and types must be preserved.
         $this->assertSame('block1', $blocks[0]['id']);
@@ -744,14 +744,14 @@ final class ContentTest extends ApiRouteTestCase
     public function deserializes_field_names_and_block_types_that_contain_underscores(): void
     {
         $content = self::testPageContent();
-        $deserialized = $content->deserializeContent([
+        $deserializedContent = $content->deserializeContent([
             'meta_title' => 'Meta DE',
             'blocks_imgtext1_image_text_text' => 'Block DE'
         ], 'de');
 
-        $this->assertSame('Meta DE', $deserialized['meta_title']);
+        $this->assertSame('Meta DE', $deserializedContent['meta_title']);
 
-        $blocks = Json::decode($deserialized['blocks']);
+        $blocks = Json::decode($deserializedContent['blocks']);
         $this->assertSame('Block DE', $blocks[5]['content']['text']);
     }
 
@@ -759,14 +759,14 @@ final class ContentTest extends ApiRouteTestCase
     public function deserializes_structure_rows_under_indexed_keys(): void
     {
         $content = self::testPageContent();
-        $deserialized = $content->deserializeContent([
+        $deserializedContent = $content->deserializeContent([
             'structure_0_heading' => 'Abschnitt 1',
             'structure_0_description' => 'Beschreibung 1',
             'structure_1_heading' => 'Abschnitt 2',
             'structure_1_description' => 'Beschreibung 2'
         ], 'de');
 
-        $structure = Yaml::decode($deserialized['structure']);
+        $structure = Yaml::decode($deserializedContent['structure']);
         $this->assertSame('Abschnitt 1', $structure[0]['heading']);
         $this->assertSame('Beschreibung 1', $structure[0]['description']);
         $this->assertSame('Abschnitt 2', $structure[1]['heading']);
@@ -777,12 +777,12 @@ final class ContentTest extends ApiRouteTestCase
     public function deserializes_object_properties_under_prefixed_keys(): void
     {
         $content = self::testPageContent();
-        $deserialized = $content->deserializeContent([
+        $deserializedContent = $content->deserializeContent([
             'object_title' => 'Objekt Titel',
             'object_description' => 'Objekt Beschreibung'
         ], 'de');
 
-        $object = Yaml::decode($deserialized['object']);
+        $object = Yaml::decode($deserializedContent['object']);
         $this->assertSame('Objekt Titel', $object['title']);
         $this->assertSame('Objekt Beschreibung', $object['description']);
     }
@@ -791,12 +791,12 @@ final class ContentTest extends ApiRouteTestCase
     public function deserializes_nested_blocks_under_deep_container_keys(): void
     {
         $content = self::testPageContent();
-        $deserialized = $content->deserializeContent([
+        $deserializedContent = $content->deserializeContent([
             'blocks_container1_container_innerblocks_inner1_heading_text' => 'Innere Überschrift',
             'blocks_container1_container_innerblocks_inner2_text_text' => 'Innerer Text'
         ], 'de');
 
-        $blocks = Json::decode($deserialized['blocks']);
+        $blocks = Json::decode($deserializedContent['blocks']);
 
         $containerBlock = null;
         foreach ($blocks as $block) {
@@ -828,19 +828,19 @@ final class ContentTest extends ApiRouteTestCase
     {
         $content = self::testPageContent();
 
-        $serialized = $content->serializeContent('en');
+        $serializedContent = $content->serializeContent('en');
 
-        $this->assertArrayHasKey('blocks_container1_container_innerblocks_inner1_heading_text', $serialized);
-        $this->assertArrayHasKey('blocks_container1_container_innerblocks_inner2_text_text', $serialized);
+        $this->assertArrayHasKey('blocks_container1_container_innerblocks_inner1_heading_text', $serializedContent);
+        $this->assertArrayHasKey('blocks_container1_container_innerblocks_inner2_text_text', $serializedContent);
 
         // Simulate translation by prefixing values.
-        $translated = [];
-        foreach ($serialized as $key => $value) {
-            $translated[$key] = '[de]' . $value;
+        $translatedContent = [];
+        foreach ($serializedContent as $key => $value) {
+            $translatedContent[$key] = '[de]' . $value;
         }
 
-        $deserialized = $content->deserializeContent($translated, 'de');
-        $blocks = Json::decode($deserialized['blocks']);
+        $deserializedContent = $content->deserializeContent($translatedContent, 'de');
+        $blocks = Json::decode($deserializedContent['blocks']);
 
         $containerBlock = null;
         foreach ($blocks as $block) {
@@ -866,10 +866,10 @@ final class ContentTest extends ApiRouteTestCase
     {
         $content = self::testPageContent();
 
-        $deserialized = $content->deserializeContent([], 'de');
+        $deserializedContent = $content->deserializeContent([], 'de');
 
-        $this->assertSame('Testseite', $deserialized['title']);
-        $this->assertSame('Hallo Welt', $deserialized['text']);
+        $this->assertSame('Testseite', $deserializedContent['title']);
+        $this->assertSame('Hallo Welt', $deserializedContent['text']);
     }
 
     #[Test]
@@ -877,11 +877,11 @@ final class ContentTest extends ApiRouteTestCase
     {
         $content = self::testPageContent();
 
-        $deserialized = $content->deserializeContent([
+        $deserializedContent = $content->deserializeContent([
             'text' => ''
         ], 'de');
 
-        $this->assertSame('Hallo Welt', $deserialized['text']);
+        $this->assertSame('Hallo Welt', $deserializedContent['text']);
     }
 
     #[Test]
@@ -889,10 +889,10 @@ final class ContentTest extends ApiRouteTestCase
     {
         $content = self::testPageContent();
 
-        $deserialized = $content->deserializeContent([], 'de');
+        $deserializedContent = $content->deserializeContent([], 'de');
 
         // The German fixture has no `object` field.
-        $this->assertSame('Object title', Yaml::decode($deserialized['object'])['title']);
+        $this->assertSame('Object title', Yaml::decode($deserializedContent['object'])['title']);
     }
 
     // #endregion
@@ -904,11 +904,11 @@ final class ContentTest extends ApiRouteTestCase
     {
         $content = self::testPageContent();
 
-        $deserialized = $content->deserializeContent([
+        $deserializedContent = $content->deserializeContent([
             'text' => 'Hallo Welt'
         ], 'de');
 
-        $this->assertSame('- file://image-de.jpg', $deserialized['image']);
+        $this->assertSame('- file://image-de.jpg', $deserializedContent['image']);
     }
 
     #[Test]
@@ -918,11 +918,11 @@ final class ContentTest extends ApiRouteTestCase
 
         // Translate the text field of the `imageblock`, but the `image` field
         // should be restored from DE (`translateInKirbyOnly`: true).
-        $deserialized = $content->deserializeContent([
+        $deserializedContent = $content->deserializeContent([
             'blocks_imgblock1_imageblock_text' => 'DE Bildunterschrift'
         ], 'de');
 
-        $blocks = Json::decode($deserialized['blocks']);
+        $blocks = Json::decode($deserializedContent['blocks']);
 
         $imageBlock = null;
         foreach ($blocks as $block) {
@@ -947,11 +947,11 @@ final class ContentTest extends ApiRouteTestCase
         $content = self::testPageContent();
 
         // Translate the nested `imageblock`'s text, but the `image` field should be restored from DE.
-        $deserialized = $content->deserializeContent([
+        $deserializedContent = $content->deserializeContent([
             'blocks_container1_container_innerblocks_innerimg1_imageblock_text' => 'DE Innere Bildunterschrift'
         ], 'de');
 
-        $blocks = Json::decode($deserialized['blocks']);
+        $blocks = Json::decode($deserializedContent['blocks']);
 
         $containerBlock = null;
         foreach ($blocks as $block) {
@@ -987,11 +987,11 @@ final class ContentTest extends ApiRouteTestCase
         $content = self::testPageContent();
 
         // Translate the layout `imageblock`'s text, but the `image` field should be restored from DE.
-        $deserialized = $content->deserializeContent([
+        $deserializedContent = $content->deserializeContent([
             'layoutfield_layoutimg1_imageblock_text' => 'DE Layout Bildunterschrift'
         ], 'de');
 
-        $layouts = Json::decode($deserialized['layoutfield']);
+        $layouts = Json::decode($deserializedContent['layoutfield']);
 
         $this->assertNotEmpty($layouts);
         $this->assertSame('layout1', $layouts[0]['id']);
@@ -1014,14 +1014,14 @@ final class ContentTest extends ApiRouteTestCase
     {
         $content = self::testPageContent();
 
-        $deserialized = $content->deserializeContent([
+        $deserializedContent = $content->deserializeContent([
             'text' => 'Neuer Text',
             'blocks_imgblock1_imageblock_text' => 'Bildunterschrift'
         ], 'de');
 
-        $this->assertSame('- file://image-de.jpg', $deserialized['image']);
+        $this->assertSame('- file://image-de.jpg', $deserializedContent['image']);
 
-        $this->assertSame('Neuer Text', $deserialized['text']);
+        $this->assertSame('Neuer Text', $deserializedContent['text']);
     }
 
     #[Test]
@@ -1030,12 +1030,12 @@ final class ContentTest extends ApiRouteTestCase
         $content = self::testPageContent();
 
         // Translate structure fields, but `note` (`translateInKirbyOnly`) should be preserved from DE.
-        $deserialized = $content->deserializeContent([
+        $deserializedContent = $content->deserializeContent([
             'structure_0_heading' => 'Neuer Abschnitt 1',
             'structure_0_description' => 'Neue Beschreibung 1'
         ], 'de');
 
-        $structure = Yaml::decode($deserialized['structure']);
+        $structure = Yaml::decode($deserializedContent['structure']);
 
         $this->assertSame('Neuer Abschnitt 1', $structure[0]['heading']);
         $this->assertSame('Neue Beschreibung 1', $structure[0]['description']);
